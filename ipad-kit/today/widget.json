@@ -1,0 +1,43 @@
+{
+ "skill": "73165ebf.23f5506c",
+ "harness": "1.1",
+ "name": "Today and Next",
+ "prompt": "A Business Pulse widget for my iPad from Google Calendar: what is on now and next today, with times, then the rest of my day and week, each opening in Google Calendar",
+ "look": {
+  "level": 2,
+  "style": "Next-up ticket",
+  "idea": "What is on now, next, and later",
+  "hero": "The next event's title and time",
+  "archetype": "tiles",
+  "palette": "light blue ground, deep navy ink, cobalt accent; dark twin deep blue",
+  "type": "default"
+ },
+ "hosts": [
+  "meet.google.com",
+  "zoom.us",
+  "www.google.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Google Calendar",
+  "tools": [
+   "list_events"
+  ],
+  "reads": [
+   "list_events"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 10
+  }
+ ]
+}

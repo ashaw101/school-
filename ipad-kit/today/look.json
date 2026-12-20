@@ -1,0 +1,8 @@
+{"level": 2, "use": "office", "core": "What is on now and next today, with time and place, then the rest of today's events, each opening in Google Calendar", "asked": "", "theme": false, "build": "meeting",
+ "things": ["day planner page", "timeline rail", "departure board", "harbour tide clock", "appointment card", "desk clock"],
+ "ideas": [
+  {"name": "Day rail", "body": "a thin vertical rail down the left with a dot per event, the next one filled navy, the time now as a coral tick", "holds": "rail dots are events in order, the next event is the hero beside the top", "detail": "no hour grid", "own": false, "ground": "#FFFFFF #0B1F3A #1F4E8C #E4573D, dark #0E1624", "type": "default", "rows": "time, then title and place over 2 lines", "fit": 5, "calm": false},
+  {"name": "Next-up ticket", "body": "the next event on a navy card at the top with the countdown, rows on white below", "holds": "card holds next title, time and minutes until", "detail": "no perforation art", "own": false, "ground": "#0B1F3A #FFFFFF #8FB4EA, dark #070E1A", "type": "default", "rows": "time column and title", "fit": 4, "calm": false},
+  {"name": "Departure board", "body": "dark board, events as rows with time in a fixed column and status words", "holds": "status column says Now, Next, Later", "detail": "no flip letters", "own": false, "ground": "#111820 #E9EEF5 #F2B84B", "type": "default", "rows": "time, title, status", "fit": 3, "calm": false},
+  {"name": "Plain card", "body": "white card, ink text, one navy accent on the next event", "holds": "hero is next event, rows below", "detail": "no motif", "own": false, "ground": "#FFFFFF #1B2A41 #1F4E8C, dark #11161E", "type": "default", "rows": "time and title", "fit": 4, "calm": true}
+ ]}
