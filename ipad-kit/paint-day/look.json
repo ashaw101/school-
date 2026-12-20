@@ -1,0 +1,8 @@
+{"level": 2, "use": "office", "core": "Is today a good day to paint or antifoul a hull in Malta: verdict, air temp, humidity, wind, rain chance, and the best hours window", "asked": "", "theme": false, "build": "weather",
+ "things": ["paint tin", "wind sock", "hygrometer dial", "harbour flag", "hull waterline", "tide board"],
+ "ideas": [
+  {"name": "Waterline band", "body": "navy ground, a hull waterline stripe across the middle in antifouling red that fills by the share of good hours", "holds": "verdict over the stripe, hours under it, 3 readings in a row below", "detail": "no boat drawing, only the stripe", "own": false, "ground": "#0B1F3A #12305A #C8372D #E9EEF5, dark #06101F", "type": "default", "rows": "hour rows with a colored dot and temp/humidity", "fit": 5, "calm": false},
+  {"name": "Paint tin lid", "body": "a round lid ring whose arc fills with the day's score, white on deep teal", "holds": "score in the ring, verdict beside", "detail": "no label art", "own": false, "ground": "#0E3B43 #15535D #F2F5F4 #F2A541", "type": "rounded", "rows": "readings as label value pairs", "fit": 3, "calm": false},
+  {"name": "Hour strip", "body": "a row of 12 tiles, 7am to 6pm, each tinted good, marginal or poor", "holds": "tiles are hours, the best run gets a ring", "detail": "no chart axes", "own": false, "ground": "#F4F6F9 #1B2A41 #2E7D5B #D98E04, dark #0F1622", "type": "default", "rows": "none", "fit": 4, "calm": false},
+  {"name": "Plain card", "body": "white card, ink text, one navy accent for the verdict icon and hour bars", "holds": "verdict top, readings, bars of hourly humidity", "detail": "no motif", "own": false, "ground": "#FFFFFF #1B2A41 #1F4E8C, dark #11161E", "type": "default", "rows": "readings", "fit": 4, "calm": true}
+ ]}

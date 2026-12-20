@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#000}svg{display:block}</style></head>
+<body><svg id="s" xmlns="http://www.w3.org/2000/svg" width="2752" height="2752" viewBox="0 0 2752 2752"></svg>
+<script>
+const S = 2752, svg = document.getElementById('s'), which = location.search.slice(1) || 'command';
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// smooth value noise
+const P = Array.from({length: 512}, () => rnd());
+const n1 = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return P[i & 511] * (1 - u) + P[(i + 1) & 511] * u; };
+const noise = (x, y) => { const a = n1(x + Math.floor(y) * 57), b = n1(x + (Math.floor(y) + 1) * 57), f = y - Math.floor(y), u = f * f * (3 - 2 * f); return a * (1 - u) + b * u; };
+const add = h => svg.insertAdjacentHTML('beforeend', h);
+const grad = (id, stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+const radial = (id, stops, cx = .5, cy = .5, r = .5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
+const grain = (op) => `<filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 ${op} 0"/></filter>`;
+
+// Depth-chart contours: lines of equal "depth" traced by marching along rows.
+function contours(levels, color, width, opacity, scale = 0.0012, warp = 1) {
+  let out = '';
+  for (let k = 0; k < levels; k++) {
+    const base = k / levels; let d = '';
+    for (let y = -100; y < S + 200; y += 0) { break; }
+    // draw each level as a set of wavy horizontal-ish isolines
+    const rows = 1; for (let r = 0; r < rows; r++) {
+      const y0 = (k + 0.5) * S / levels;
+      d += 'M -50 ' + y0.toFixed(1);
+      for (let x = -50; x <= S + 50; x += 24) {
+        const y = y0 + (noise(x * scale, k * 0.35) - 0.5) * 420 * warp + Math.sin(x * 0.0016 + k * 0.6) * 90 * warp;
+        d += ' L ' + x + ' ' + y.toFixed(1);
+      }
+    }
+    out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-opacity="${(opacity * (0.55 + 0.45 * noise(k, 3))).toFixed(3)}"/>`;
+  }
+  return out;
+}
+
+const looks = {
+  command() { // deep navy, sea-chart depth contours
+    add(`<defs>${grad('bg', [[0, '#0D2444'], [0.55, '#081830'], [1, '#02060F']])}${radial('glow', [[0, '#1F4E8C', .45], [1, '#1F4E8C', 0]], .78, .18, .6)}${grain(0.035)}</defs>`);
+    add(`<rect width="${S}" height="${S}" fill="url(#bg)"/><rect width="${S}" height="${S}" fill="url(#glow)"/>`);
+    add(contours(46, '#8FB4EA', 2.2, 0.16));
+    add(`<rect width="${S}" height="${S}" filter="url(#g)"/>`);
+  },
+  dockshop() { // harbour dusk: low sun, layered sea bands, dark for widgets
+    add(`<defs>${grad('sky', [[0, '#050B18'], [0.42, '#0F2140'], [0.6, '#3A2A4A'], [0.7, '#B4543A'], [0.735, '#E0883E']])}${grad('sea', [[0, '#16233F'], [1, '#03070F']])}${radial('sun', [[0, '#FFD58A', 1], [0.35, '#F5A04A', .8], [1, '#F5A04A', 0]], .5, .5, .5)}${grain(0.04)}</defs>`);
+    const hz = S * 0.735;
+    add(`<rect width="${S}" height="${hz}" fill="url(#sky)"/>`);
+    add(`<circle cx="${S * 0.62}" cy="${hz}" r="520" fill="url(#sun)" opacity="0.85"/>`);
+    add(`<circle cx="${S * 0.62}" cy="${hz}" r="150" fill="#FFE3A8"/>`);
+    // distant coastline (bastions) silhouette
+    let d = `M 0 ${hz} `; for (let x = 0; x <= S; x += 32) { const h = 40 + noise(x * 0.004, 9) * 120 + (x > S * 0.12 && x < S * 0.42 ? 90 + (Math.floor(x / 140) % 2) * 50 : 0); d += `L ${x} ${hz - h} `; } d += `L ${S} ${hz} Z`;
+    add(`<path d="${d}" fill="#0A1222"/>`);
+    add(`<rect y="${hz}" width="${S}" height="${S - hz}" fill="url(#sea)"/>`);
+    for (let i = 0; i < 60; i++) { const y = hz + 8 + Math.pow(i / 60, 1.6) * (S - hz); const w = 60 + rnd() * 380 * (1 - i / 70); const x = S * 0.62 - w / 2 + (rnd() - 0.5) * 160 * (1 + i / 20);
+      add(`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(4 + i * 0.25).toFixed(0)}" rx="4" fill="#F2A65A" opacity="${(0.55 * (1 - i / 62)).toFixed(2)}"/>`); }
+    // masts
+    for (const [x, h] of [[0.18, 620], [0.215, 540], [0.26, 700], [0.79, 560], [0.83, 650]]) add(`<rect x="${S * x}" y="${hz - h}" width="7" height="${h + 60}" fill="#060B16"/>`);
+    add(`<rect width="${S}" height="${S}" fill="#000" opacity="0.18"/><rect width="${S}" height="${S}" filter="url(#g)"/>`);
+  },
+  growth() { // dark teal, flowing swell lines
+    add(`<defs>${grad('bg', [[0, '#06292E'], [0.5, '#073B40'], [1, '#021416']], 0, 0, 1, 1)}${radial('glow', [[0, '#2FB3A8', .28], [1, '#2FB3A8', 0]], .2, .85, .7)}${grain(0.035)}</defs>`);
+    add(`<rect width="${S}" height="${S}" fill="url(#bg)"/><rect width="${S}" height="${S}" fill="url(#glow)"/>`);
+    for (let k = 0; k < 70; k++) { const y0 = S * 0.25 + k * 30; let d = `M -50 ${y0}`; for (let x = -50; x <= S + 50; x += 20) { const y = y0 + Math.sin(x * 0.0021 + k * 0.12) * (120 + k * 3) + (noise(x * 0.001, k * 0.05) - .5) * 160; d += ` L ${x} ${y.toFixed(1)}`; }
+      add(`<path d="${d}" fill="none" stroke="#7FE0D4" stroke-width="2" stroke-opacity="${(0.04 + 0.16 * Math.sin(Math.PI * k / 70)).toFixed(3)}"/>`); }
+    add(`<rect width="${S}" height="${S}" filter="url(#g)"/>`);
+  },
+  build() { // matte charcoal, faint sync network
+    add(`<defs>${grad('bg', [[0, '#16181C'], [1, '#0A0B0D']])}${radial('glow', [[0, '#3B5B8F', .22], [1, '#3B5B8F', 0]], .5, .45, .55)}${grain(0.05)}</defs>`);
+    add(`<rect width="${S}" height="${S}" fill="url(#bg)"/><rect width="${S}" height="${S}" fill="url(#glow)"/>`);
+    for (let x = 0; x <= S; x += 172) add(`<line x1="${x}" y1="0" x2="${x}" y2="${S}" stroke="#FFFFFF" stroke-opacity="0.025" stroke-width="2"/>`);
+    for (let y = 0; y <= S; y += 172) add(`<line x1="0" y1="${y}" x2="${S}" y2="${y}" stroke="#FFFFFF" stroke-opacity="0.025" stroke-width="2"/>`);
+    const nodes = Array.from({length: 26}, () => [172 * Math.round(rnd() * 16), 172 * Math.round(rnd() * 16)]);
+    const hub = [S / 2 - 86 + 86, S / 2];
+    for (const [x, y] of nodes) add(`<path d="M ${x} ${y} L ${x} ${hub[1]} L ${hub[0]} ${hub[1]}" fill="none" stroke="#8FB4EA" stroke-opacity="0.07" stroke-width="3"/>`);
+    for (const [x, y] of nodes) add(`<circle cx="${x}" cy="${y}" r="9" fill="#8FB4EA" opacity="0.28"/>`);
+    add(`<circle cx="${hub[0]}" cy="${hub[1]}" r="22" fill="#8FB4EA" opacity="0.4"/><circle cx="${hub[0]}" cy="${hub[1]}" r="64" fill="none" stroke="#8FB4EA" stroke-opacity="0.15" stroke-width="3"/>`);
+    add(`<rect width="${S}" height="${S}" filter="url(#g)"/>`);
+  },
+  lock() { // lock screen: chart navy with a compass rose low-right, clear sky for the clock
+    add(`<defs>${grad('bg', [[0, '#1A3A66'], [0.5, '#0E2547'], [1, '#050E1F']])}${grain(0.035)}</defs>`);
+    add(`<rect width="${S}" height="${S}" fill="url(#bg)"/>`);
+    seed = 21; add(contours(34, '#BFD3F2', 2, 0.12, 0.0010, 0.8));
+    const cx = S * 0.7, cy = S * 0.7, R = 620;
+    add(`<g opacity="0.55"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#DCE7F7" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${R * 0.92}" fill="none" stroke="#DCE7F7" stroke-width="1.5"/>`
+      + Array.from({length: 72}, (_, i) => { const a = i * Math.PI / 36, r1 = R * (i % 9 === 0 ? 0.84 : 0.88); return `<line x1="${cx + Math.cos(a) * r1}" y1="${cy + Math.sin(a) * r1}" x2="${cx + Math.cos(a) * R * 0.92}" y2="${cy + Math.sin(a) * R * 0.92}" stroke="#DCE7F7" stroke-width="2"/>`; }).join('')
+      + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4 - Math.PI / 2, L = i % 2 ? R * 0.45 : R * 0.8, w = i % 2 ? 40 : 70, b1 = a + Math.PI / 2;
+        return `<path d="M ${cx + Math.cos(a) * L} ${cy + Math.sin(a) * L} L ${cx + Math.cos(b1) * w} ${cy + Math.sin(b1) * w} L ${cx} ${cy} Z" fill="#DCE7F7" opacity="0.9"/><path d="M ${cx + Math.cos(a) * L} ${cy + Math.sin(a) * L} L ${cx - Math.cos(b1) * w} ${cy - Math.sin(b1) * w} L ${cx} ${cy} Z" fill="#DCE7F7" opacity="0.45"/>`; }).join('')
+      + `<text x="${cx}" y="${cy - R - 40}" fill="#DCE7F7" font-family="Georgia, serif" font-size="110" text-anchor="middle">N</text></g>`);
+    add(`<rect width="${S}" height="${S}" filter="url(#g)"/>`);
+  },
+};
+looks[which]();
+</script></body></html>
