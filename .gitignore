@@ -4,3 +4,7 @@ ipad-kit/today/*.svg
 ipad-kit/today/replies.json
 ipad-kit/today/kept/replies.json
 ipad-kit/content-today/
+ipad-kit/todo/
+ipad-kit/routine/replies.json
+ipad-kit/routine/*.svg
+ipad-kit/routine/index.html
