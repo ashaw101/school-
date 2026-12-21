@@ -1,15 +1,6 @@
-// Daily routine: water, today's workout and 10,000 steps on 3 rings. Everything resets at midnight.
+// Daily routine: water, a Freeletics session and 10,000 steps on 3 rings. Everything resets at midnight.
 const GLASSES = 10, ML = 250;   // 10 glasses of 250 ml = 2.5 L
-// The workout for each weekday, 0 is Sunday.
-const PLAN = [
-  { short: "Rest day", long: "Rest: easy walk" },
-  { short: "Strength", long: "Strength: full body 30 min" },
-  { short: "Walk or swim", long: "Walk or swim 30 min" },
-  { short: "Strength", long: "Strength: full body 30 min" },
-  { short: "Walk or swim", long: "Walk or swim 30 min" },
-  { short: "Strength", long: "Strength: full body 30 min" },
-  { short: "Get active", long: "Swim, hike or cycle" },
-];
+const WORKOUT = "Freeletics session";   // Freeletics plans the training; this ring is the daily tick
 const STEPS = "10,000 steps or a long walk";
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
@@ -45,12 +36,12 @@ widget = {
     walk(ctx, a) { const s = fresh(ctx); s.walk = a.value ?? !s.walk; save(ctx, s); },
   },
   render(ctx) {
-    const f = ctx.family, d = today(ctx), plan = PLAN[weekday(ctx.now, ctx.timeZone)];
+    const f = ctx.family, d = today(ctx);
     const LEFT = { maxWidth: "infinity", frameAlign: "leading" }, card = { ...root, spacing: 0, align: "leading" };
-    // 3 rings: water outside, workout in the middle, steps inside.
+    // 3 rings: water outside, Freeletics in the middle, steps inside.
     const arc = (size, k, color, w) => ZStack({ width: size, height: size }, Circle({ stroke: RIM, lineWidth: w, width: size - w, height: size - w }),
       k > 0 ? Circle({ trim: [0, Math.min(1, k)], stroke: color, lineWidth: w, lineCap: "round", rotation: -90, width: size - w, height: size - w }) : null);
-    const rings = D => { const w = Math.max(6, Math.round(D * 0.11)), g = 2; return ZStack({ width: D, height: D, label: d.water + " of " + GLASSES + " glasses, workout " + (d.workout ? "done" : "to do") + ", 10,000 steps " + (d.walk ? "done" : "to do") },
+    const rings = D => { const w = Math.max(6, Math.round(D * 0.11)), g = 2; return ZStack({ width: D, height: D, label: d.water + " of " + GLASSES + " glasses, Freeletics " + (d.workout ? "done" : "to do") + ", 10,000 steps " + (d.walk ? "done" : "to do") },
       arc(D, d.water / GLASSES, WATER, w), arc(D - 2 * (w + g), d.workout ? 1 : 0, MOVE, w), arc(D - 4 * (w + g), d.walk ? 1 : 0, STEP, w)); };
     const litres = String(d.water * ML / 1000) + " L";
     const key3 = (color, label) => HStack({ spacing: 8 }, Circle({ fill: color, width: 10, height: 10 }), second(label, 15));
@@ -63,9 +54,9 @@ widget = {
     if (f === "medium") return HStack({ ...card, spacing: 16, align: "center" }, rings(ctx.height - 40),
       VStack({ spacing: 0, align: "leading", ...FULL }, hero("Water", d.water + " of " + GLASSES, 28), Spacer({ minLength: 8 }), HStack({ spacing: 8, ...LEFT }, glass(36), less(36))));
     // Large and up: the rings with their keys, then a row for each part.
-    const head = D => HStack({ spacing: 20, ...LEFT }, rings(D), VStack({ align: "leading", spacing: 6, ...LEFT }, hero("Water", d.water + " of " + GLASSES, 34), key3(MOVE, d.workout ? "Workout done" : "Workout to do"), key3(STEP, d.walk ? "10k steps done" : "10k steps to do")));
+    const head = D => HStack({ spacing: 20, ...LEFT }, rings(D), VStack({ align: "leading", spacing: 6, ...LEFT }, hero("Water", d.water + " of " + GLASSES, 34), key3(MOVE, d.workout ? "Freeletics done" : "Freeletics to do"), key3(STEP, d.walk ? "10k steps done" : "10k steps to do")));
     const waterRow = HStack({ spacing: 8, ...LEFT }, HStack({ ...LEFT }, key3(WATER, litres + " of 2.5 L")), less(40), glass(40));
-    const parts = h => [row(plan.long, d.workout, "move", {}, MOVE, h), row(STEPS, d.walk, "walk", {}, STEP, h)];
+    const parts = h => [row(WORKOUT, d.workout, "move", {}, MOVE, h), row(STEPS, d.walk, "walk", {}, STEP, h)];
     const now = new Date(ctx.now), past = i => { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); return { x, v: i === 0 ? score(d) : (ctx.state.log[key(x.getTime(), ctx.timeZone)] ?? 0) / 100 }; };
     const full = [0, 1, 2, 3, 4, 5, 6].filter(i => past(i).v >= 0.99).length;
     const week = (s = 28) => ZStack({ maxWidth: "infinity", label: full + " of the last 7 days complete" }, HStack({ spacing: 0, maxWidth: "infinity" }, [6, 5, 4, 3, 2, 1, 0].map(i => { const p = past(i);
@@ -82,8 +73,8 @@ widget = {
     circular: ctx => { const d = today(ctx); return Gauge({ value: Math.min(d.water, GLASSES), max: GLASSES, valueLabel: String(d.water), label: "Water", style: "circularCapacity" }); },
     rectangular: ctx => { const d = today(ctx);
       return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text("Daily routine", { font: 15, weight: "semibold", lineLimit: 1 }),
-        Text("Water " + d.water + "/" + GLASSES, { font: 15, lineLimit: 1 }), Text((d.workout ? "Workout ✓" : "Workout") + " · " + (d.walk ? "Steps ✓" : "Steps"), { font: 15, color: "secondary", lineLimit: 1, minScale: 0.7 })); },
-    inline: ctx => { const d = today(ctx); return Text("Water " + d.water + "/" + GLASSES + (d.workout ? " · workout done" : "")); },
+        Text("Water " + d.water + "/" + GLASSES, { font: 15, lineLimit: 1 }), Text((d.workout ? "Freeletics ✓" : "Freeletics") + " · " + (d.walk ? "Steps ✓" : "Steps"), { font: 15, color: "secondary", lineLimit: 1, minScale: 0.7 })); },
+    inline: ctx => { const d = today(ctx); return Text("Water " + d.water + "/" + GLASSES + (d.workout ? " · Freeletics done" : "")); },
   },
   control: ctx => { const d = today(ctx); return { title: "Add a glass", value: d.water + "/" + GLASSES + " glasses", icon: "drop", action: "drink" }; },
 };
